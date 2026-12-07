@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { duration, runningTree, segments, timeError, totals, type Entry } from "./time.ts";
+import { byCategory, duration, runningTree, segments, timeError, totals, type Entry } from "./time.ts";
 
 const e = (id: string, start: number, end?: number, parentId?: string): Entry => ({ id, name: id, start, end, parentId });
 
@@ -47,4 +47,10 @@ test("edited times must keep the nesting intact", () => {
   const running = e("r", 150_000);
   assert.equal(timeError([a, running], running, 120_000, undefined, 200_000), null);
   assert.equal(timeError([a, running], running, 120_000, 160_000, 200_000), null);
+});
+
+test("time goes to the innermost category in the chain, never twice", () => {
+  const all = [e("work", 0, 100), e("reply", 10, 30, "work"), e("break", 40, 50, "work"), e("misc", 200, 260)];
+  const got = byCategory(all, segments(all, 0, 1000, 1000), ["work", "break"]);
+  assert.deepEqual([...got], [["work", 90], ["break", 10], [null, 60]]);
 });

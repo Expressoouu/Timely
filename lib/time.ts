@@ -92,3 +92,18 @@ export function timeError(entries: Entry[], entry: Entry, start: number, end: nu
   }
   return null;
 }
+
+/**
+ * Time per category. A moment counts for the innermost timer in its chain whose name is a category
+ * (so "Reply" inside "Deep work" counts as Deep work); the rest is under null.
+ */
+export function byCategory(entries: Entry[], segs: Segment[], categories: string[]) {
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const names = new Set(categories);
+  const out = new Map<string | null, number>();
+  for (const s of segs) {
+    const key = pathOf(s.entry, byId).findLast((n) => names.has(n)) ?? null;
+    out.set(key, (out.get(key) ?? 0) + s.end - s.start);
+  }
+  return out;
+}

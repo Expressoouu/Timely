@@ -26,3 +26,5 @@ pnpm test         # node --test lib/
 - `entries` rows are `{id, name, parentId?, start, end?}`. Running timers form one chain: a new one starts inside the innermost, stopping one also stops everything inside it.
 - `presets` are just names; tapping one on Track starts a normal entry. Deleting an entry moves its children up a level.
 - Own time is never stored. `segments()` in `lib/time.ts` gives each moment to the innermost active timer; the Track and Stats pages both derive from it.
+- The Stats donut uses the `--cat-1..8` colours in `app/globals.css` (a CVD-checked order; do not reshuffle). Presets past the eighth fold into "Other".
+- A "week" is a fixed block of the month (1–7, 8–14, 15–21, 22–28, 29–end), not a calendar week: `weekOf` in `lib/dates.ts`.

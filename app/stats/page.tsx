@@ -2,10 +2,12 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { DayChart } from "@/components/day-chart";
 import { EntryRow } from "@/components/entry-row";
+import { WeekChart } from "@/components/week-chart";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useEntries, useNow } from "@/lib/hooks";
+import { useEntries, useNow, usePresets } from "@/lib/hooks";
 import { duration, pathOf, segments, totals } from "@/lib/time";
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -13,8 +15,9 @@ const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-dig
 export default function StatsPage() {
   const entries = useEntries();
   const now = useNow();
+  const presets = usePresets();
   const [back, setBack] = useState(0); // days before today
-  if (!entries) return null;
+  if (!entries || !presets) return null;
 
   const d = new Date(now);
   const day = new Date(d.getFullYear(), d.getMonth(), d.getDate() - back);
@@ -37,6 +40,16 @@ export default function StatsPage() {
           <ChevronRight />
         </Button>
       </div>
+
+      <DayChart
+        entries={entries}
+        segs={segs}
+        categories={presets.map((p) => p.name)}
+        dayLength={next.getTime() - day.getTime()}
+        elapsed={Math.min(now, next.getTime()) - day.getTime()}
+      />
+
+      <WeekChart key={day.getTime()} entries={entries} categories={presets.map((p) => p.name)} day={day} now={now} />
 
       {segs.length === 0 ? (
         <p className="text-center text-sm text-muted-foreground">Nothing tracked this day.</p>
