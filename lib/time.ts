@@ -71,3 +71,24 @@ export function duration(ms: number) {
   const s = Math.floor(ms / 1000);
   return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
+
+/** Why `entry` can't have these times, or null if it can. `end` undefined means still running. */
+export function timeError(entries: Entry[], entry: Entry, start: number, end: number | undefined, now: number) {
+  const sec = (ms: number) => Math.floor(ms / 1000); // the inputs only go down to seconds
+  const from = sec(start);
+  const to = sec(end ?? now);
+  if (Number.isNaN(from) || Number.isNaN(to)) return "Enter a valid time";
+  if (from > sec(now) || to > sec(now)) return "Times can't be in the future";
+  if (end === undefined && entry.end !== undefined) return "Enter an end time";
+  if (to < from || (end !== undefined && to === from)) return "End must be after start";
+  for (const o of entries) {
+    if (o.id === entry.id) continue;
+    const [oFrom, oTo] = [sec(o.start), sec(o.end ?? now)];
+    if (o.id === entry.parentId) {
+      if (from < oFrom || to > oTo || (end === undefined && o.end !== undefined)) return `Must stay within ${o.name}`;
+    } else if (o.parentId === entry.id) {
+      if (from > oFrom || to < oTo || (end !== undefined && o.end === undefined)) return `Must still cover ${o.name} inside it`;
+    } else if (o.parentId === entry.parentId && from < oTo && to > oFrom) return `Overlaps ${o.name}`;
+  }
+  return null;
+}

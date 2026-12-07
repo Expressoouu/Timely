@@ -23,6 +23,8 @@ db.version(3).stores({ presets: "id" });
 const cloudUrl = process.env.NEXT_PUBLIC_DEXIE_CLOUD_URL;
 if (cloudUrl) db.cloud.configure({ databaseUrl: cloudUrl, requireAuth: false });
 
+export const setTimes = (id: string, start: number, end?: number) => db.entries.update(id, { start, ...(end !== undefined && { end }) });
+
 export const startTimer = (name: string, parentId?: string) => db.entries.add({ id: newId(), name, parentId, start: Date.now() });
 
 export const stopTimers = (ids: string[]) => {

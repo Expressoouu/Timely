@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { DeleteEntry } from "@/components/delete-entry";
+import { EntryRow } from "@/components/entry-row";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useEntries, useNow } from "@/lib/hooks";
@@ -89,15 +89,7 @@ export default function StatsPage() {
                 .filter((e) => e.start < next.getTime() && (e.end ?? now) > day.getTime())
                 .sort((a, b) => b.start - a.start)
                 .map((e) => (
-                  <div key={e.id} className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="truncate">{e.name}</div>
-                      <div className="truncate text-xs text-muted-foreground">
-                        {clock(e.start)}–{e.end === undefined ? "running" : clock(e.end)}
-                      </div>
-                    </div>
-                    <DeleteEntry entry={e} />
-                  </div>
+                  <EntryRow key={e.id} entry={e} entries={entries} />
                 ))}
             </CardContent>
           </Card>

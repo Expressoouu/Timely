@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { duration, runningTree, segments, totals, type Entry } from "./time.ts";
+import { duration, runningTree, segments, timeError, totals, type Entry } from "./time.ts";
 
 const e = (id: string, start: number, end?: number, parentId?: string): Entry => ({ id, name: id, start, end, parentId });
 
@@ -32,3 +32,19 @@ test("stopping a parent takes its running descendants, not finished ones", () =>
 });
 
 test("duration", () => assert.equal(duration(3_723_000), "1:02:03"));
+
+test("edited times must keep the nesting intact", () => {
+  const [a, b, c] = [e("a", 10_000, 100_000), e("b", 20_000, 50_000, "a"), e("c", 60_000, 80_000, "a")];
+  const check = (entry: Entry, start: number, end?: number) => timeError([a, b, c], entry, start, end, 200_000);
+  assert.equal(check(b, 10_000, 60_000), null); // touching the parent start and the sibling is fine
+  assert.match(check(b, 5_000, 50_000)!, /within a/);
+  assert.match(check(b, 20_000, 70_000)!, /Overlaps c/);
+  assert.match(check(a, 30_000, 100_000)!, /cover b/);
+  assert.match(check(b, 50_000, 20_000)!, /after start/);
+  assert.match(check(a, 10_000, 300_000)!, /future/);
+  assert.match(check(a, 10_000)!, /end time/);
+  assert.match(check(a, NaN, 100_000)!, /valid/);
+  const running = e("r", 150_000);
+  assert.equal(timeError([a, running], running, 120_000, undefined, 200_000), null);
+  assert.equal(timeError([a, running], running, 120_000, 160_000, 200_000), null);
+});
