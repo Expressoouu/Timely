@@ -17,6 +17,8 @@ const tabs = [
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  // the home page has two columns on desktop
+  const width = cn("max-w-xl", path === "/" && "lg:max-w-5xl");
   const { resolvedTheme, setTheme } = useTheme();
 
   // Slide direction for the page-change animation follows tab order (>0 = came from the right).
@@ -44,7 +46,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     // flex-1 main below, so the whole screen is swipeable, not just the content.
     <div className="flex min-h-dvh touch-pan-y flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <header className="sticky top-0 z-10 border-b bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-2 p-2">
+        <div className={cn("mx-auto flex items-center justify-between gap-2 p-2", width)}>
           <span className="min-w-0 truncate px-2 font-semibold">Timely</span>
           <Button
             variant="ghost"
@@ -57,7 +59,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </Button>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+      <main className={cn("mx-auto w-full flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))]", width)}>
         {/* Remounting on tab change replays the slide-in, like WorkoutLog's day swipe. */}
         <div
           key={path}

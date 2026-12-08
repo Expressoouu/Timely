@@ -72,7 +72,7 @@ export function WeekChart({ entries, categories, day, now }: { entries: Entry[];
             <LineChart data={week} margin={{ top: 8, right: 16 }}>
               <CartesianGrid vertical={false} stroke="var(--border)" />
               <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} tick={{ fill: "var(--muted-foreground)" }} />
-              <YAxis width={32} tickLine={false} axisLine={false} unit="h" tick={{ fill: "var(--muted-foreground)" }} />
+              <YAxis width={32} allowDecimals={false} tickLine={false} axisLine={false} unit="h" tick={{ fill: "var(--muted-foreground)" }} />
               {series.map((s) => (
                 <Line
                   key={s.i}
@@ -81,7 +81,7 @@ export function WeekChart({ entries, categories, day, now }: { entries: Entry[];
                   stroke={s.name === "Untracked" ? "var(--muted-foreground)" : s.fill}
                   strokeDasharray={s.name === "Untracked" ? "4 4" : undefined}
                   strokeWidth={2}
-                  dot={{ r: 3, fill: "var(--card)" }}
+                  dot={{ r: 3, fill: "var(--card)", strokeDasharray: "none" }}
                   isAnimationActive={false}
                 />
               ))}
